@@ -30,7 +30,7 @@ class DocumentLoader:
 
     def load_text_file(self, file_path: str) -> Dict[str, str]:
         """
-        Load text file content and metadata.
+        Extract document content and metadata.
 
         Args:
             file_path: Path to text file.
@@ -41,17 +41,34 @@ class DocumentLoader:
         try:
             file_name = os.path.basename(file_path)
 
-            with open(file_path, "r", encoding="utf-8") as file:
-                content = file.read()
+            extension = os.path.splitext(file_name)[1].lower()
+            if extension == ".pdf":
+                from pypdf import PdfReader
 
-            logger.info("Loaded text file %s with %s characters", file_name, len(content))
+                reader = PdfReader(file_path)
+                content = "\n\n".join(page.extract_text() or "" for page in reader.pages)
+                if not content.strip():
+                    raise ValueError("PDF contains no selectable text. Run OCR before indexing.")
+            elif extension == ".docx":
+                from docx import Document
+
+                doc = Document(file_path)
+                paragraphs = [p.text for p in doc.paragraphs]
+                for table in doc.tables:
+                    paragraphs.extend("\t".join(cell.text for cell in row.cells) for row in table.rows)
+                content = "\n".join(paragraphs)
+            else:
+                with open(file_path, "r", encoding="utf-8-sig") as file:
+                    content = file.read()
+
+            logger.info("Loaded document %s with %s characters", file_name, len(content))
 
             return {
                 "id": file_name,
                 "text": content,
                 "source": file_path,
-                "format": "text",
-                "size_bytes": len(content.encode("utf-8")),
+                "format": self.SUPPORTED_FORMATS.get(extension, "text"),
+                "size_bytes": os.path.getsize(file_path),
             }
         except Exception as e:
             logger.error("Failed to load %s: %s", file_path, e)
@@ -90,12 +107,8 @@ class DocumentLoader:
             files_found += 1
 
             try:
-                if ext.lower() == ".txt":
-                    doc = self.load_text_file(file_path)
-                    documents.append(doc)
-                    files_loaded += 1
-                else:
-                    logger.info("Format %s requires an additional loader", ext)
+                documents.append(self.load_text_file(file_path))
+                files_loaded += 1
             except Exception as e:
                 logger.error("Error loading %s: %s", filename, e)
                 continue
@@ -136,13 +149,10 @@ class DocumentLoader:
                 continue
 
             try:
-                if ext.lower() == ".txt":
-                    doc = self.load_text_file(file_path)
-                    batch.append(doc)
-
-                    if len(batch) >= batch_size:
-                        yield batch
-                        batch = []
+                batch.append(self.load_text_file(file_path))
+                if len(batch) >= batch_size:
+                    yield batch
+                    batch = []
             except Exception as e:
                 logger.error("Error loading %s: %s", filename, e)
                 continue

@@ -1,5 +1,14 @@
 # Chat With PDF RAG
 
+**[Live Demo](https://ishank2301.github.io/chat-with-pdf-rag/)**
+
+Search text PDFs, Markdown and TXT files with local PDF.js extraction and ranked keyword matches. The browser returns cited excerpts, including PDF page numbers. It never uploads documents and does not run a generative model. Limits are 10 MiB, 150 pages and 500,000 extracted characters. Scanned files require OCR first.
+
+To build the browser demo with Node.js 24, enter `demo/`, run `npm ci --omit=optional`, `npm test`, then `npm run build`. Serve it with `python -m http.server 8080 --directory dist` or publish the contents of `dist/` to GitHub Pages. No browser environment variables are required.
+
+The Python 3.11 CLI adds DOCX ingestion, vector search and model-generated answers. Install the dependencies below, pull `nomic-embed-text` and `llama3` in Ollama, then run `python cli.py`. Keep private documents on the local provider. Choosing Gemini sends prompts and retrieved context to that service. Run `python -m unittest test_documents` to check the document readers.
+
+
 Retrieval-Augmented Generation project for loading documents, creating embeddings, storing chunks in ChromaDB, and answering questions through a configurable LLM provider.
 
 ## Features
@@ -58,7 +67,7 @@ Install dependencies.
 pip install -r requirements.txt
 ```
 
-Update `.env` with your provider settings. The repo includes `.env.example` and a placeholder `.env`.
+Copy `.env.example` to `.env` for local overrides and keep that file private. The Gemini provider needs a Google API key.
 
 ```env
 LLM_PROVIDER=gemini

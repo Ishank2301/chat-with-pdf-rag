@@ -7,3 +7,5 @@ __pycache__/
 logs/
 mlruns/
 chroma_persistent_storage/
+demo/
+.venv/
