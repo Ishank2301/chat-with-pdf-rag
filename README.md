@@ -1,6 +1,13 @@
 # Chat With PDF RAG
 
-**[Live Demo](https://ishank2301.github.io/chat-with-pdf-rag/)**
+**[Live Demo](https://ishank-document-search.vercel.app/) · [API health](https://ishank-document-search.vercel.app/api/health)**
+
+PDF.js extracts text on the device. The client sends the text and query to SQLite FTS5 for ranked excerpts in an in-memory index that closes after each request. Ollama generation is available only in the local installation. To prepare PDF.js assets run `npm ci --omit=optional` inside `demo/`, then `python hosted/prepare.py` from the project root. The hosted service saves only daily usage counts in PostgreSQL. Use non-sensitive inputs. From `hosted/`, run `python -m pip install -r requirements.txt`, set a dedicated server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Deploy this directory to Vercel as FastAPI with an isolated database per environment.
+
+### Offline edition and local stack
+
+
+**[Original offline edition](https://ishank2301.github.io/chat-with-pdf-rag/)**
 
 Search text PDFs, Markdown and TXT files with local PDF.js extraction and ranked keyword matches. The browser returns cited excerpts, including PDF page numbers. It never uploads documents and does not run a generative model. Limits are 10 MiB, 150 pages and 500,000 extracted characters. Scanned files require OCR first.
 
