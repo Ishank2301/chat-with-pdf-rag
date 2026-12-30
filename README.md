@@ -7,7 +7,7 @@ PDF.js extracts text on the device. The client sends the text and query to SQLit
 ### Offline edition and local stack
 
 
-**[Original offline edition](https://ishank2301.github.io/chat-with-pdf-rag/)**
+**Local offline edition**
 
 Search text PDFs, Markdown and TXT files with local PDF.js extraction and ranked keyword matches. The browser returns cited excerpts, including PDF page numbers. It never uploads documents and does not run a generative model. Limits are 10 MiB, 150 pages and 500,000 extracted characters. Scanned files require OCR first.
 
