@@ -2,18 +2,26 @@
 
 **[Live Demo](https://ishank-document-search.vercel.app/) · [API health](https://ishank-document-search.vercel.app/api/health)**
 
-PDF.js extracts text on the device. The client sends the text and query to SQLite FTS5 for ranked excerpts in an in-memory index that closes after each request. Ollama generation is available only in the local installation. To prepare PDF.js assets run `npm ci --omit=optional` inside `demo/`, then `python hosted/prepare.py` from the project root. The hosted service saves only daily usage counts in PostgreSQL. Use non-sensitive inputs. From `hosted/`, run `python -m pip install -r requirements.txt`, set a dedicated server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Deploy this directory to Vercel as FastAPI with an isolated database per environment.
+PDF.js extracts text on the device. The client sends extracted text and the query to FastAPI, which uses SQLite FTS5 for ranked excerpts in an in-memory index that closes after each request. Ollama generation is available only in the local installation. To prepare PDF.js assets run `npm ci --omit=optional` inside `demo/`, then `python hosted/prepare.py` from the project root. The hosted service saves only daily usage counts in PostgreSQL. Use non-sensitive inputs. From `hosted/`, run `python -m pip install -r requirements.txt`, set a dedicated server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Deploy this directory to Vercel as FastAPI with an isolated database per environment.
 
-### Offline edition and local stack
+## Next-stage engineering plan
 
+[Engineering roadmap](ROADMAP.md) · Planned work and release criteria
 
-**Local offline edition**
+1. **Hardening.** Test page citations, upload limits, unavailable dependencies and sensitive logging.
+2. **Infrastructure and CI/CD.** Extend existing Docker, Compose and GitHub Actions checks to the hosted PDF.js and FastAPI release.
+3. **Observability and benchmarks.** Track retrieval quality, generation latency and provider-reported token counts separately.
+4. **Feature expansion.** Evaluate hybrid retrieval with verifiable citations and an explicit no-answer path.
+
+## Offline edition and local stack
+
+The previous Pages URL redirects to the hosted service. The local browser build below runs separately.
 
 Search text PDFs, Markdown and TXT files with local PDF.js extraction and ranked keyword matches. The browser returns cited excerpts, including PDF page numbers. It never uploads documents and does not run a generative model. Limits are 10 MiB, 150 pages and 500,000 extracted characters. Scanned files require OCR first.
 
-To build the browser demo with Node.js 24, enter `demo/`, run `npm ci --omit=optional`, `npm test`, then `npm run build`. Serve it with `python -m http.server 8080 --directory dist` or publish the contents of `dist/` to GitHub Pages. No browser environment variables are required.
+To build the browser demo with Node.js 24, enter `demo/`, run `npm ci --omit=optional`, `npm test`, then `npm run build`. Serve it with `python -m http.server 8080 --directory dist`. No browser environment variables are required.
 
-The Python 3.11 CLI adds DOCX ingestion, vector search and model-generated answers. Install the dependencies below, pull `nomic-embed-text` and `llama3` in Ollama, then run `python cli.py`. Keep private documents on the local provider. Choosing Gemini sends prompts and retrieved context to that service. Run `python -m unittest test_documents` to check the document readers.
+The Python 3.11 CLI adds DOCX ingestion, vector search and model-generated answers. Install the dependencies below, pull `nomic-embed-text` and `llama3` in Ollama, then run `python cli.py`. Use only non-sensitive inputs. The local `core/rag_engine.py` logs a prefix of the question. Check log retention before processing private material. Choosing Gemini sends prompts and retrieved context to that service. Run `python -m unittest test_documents` to check the document readers.
 
 
 Retrieval-Augmented Generation project for loading documents, creating embeddings, storing chunks in ChromaDB, and answering questions through a configurable LLM provider.
@@ -149,7 +157,7 @@ mlflow ui --backend-store-uri ./mlruns
 
 ## GitHub Actions
 
-The CI workflow runs on push to `main` and on pull requests. It performs:
+The CI workflow checks the local stack on pushes to `main` and on pull requests.
 
 - Dependency installation.
 - Python compile checks.
