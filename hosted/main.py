@@ -4,10 +4,18 @@ from pathlib import Path
 
 import psycopg
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 app = FastAPI(docs_url=None, redoc_url=None)
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_request(request, exc):
+    # Never echo pasted text, even on a validation failure.
+    return JSONResponse({"detail": "Use 1–150 pages and a query of 1–300 characters."}, status_code=422)
 
 
 def database():
@@ -47,6 +55,8 @@ class Input(BaseModel):
 def search(data: Input):
     if sum(map(len, data.pages)) > 500000:
         raise HTTPException(413, "Document too long")
+    if not any(page.strip() for page in data.pages):
+        raise HTTPException(422, "No readable text. Run OCR on scanned pages first.")
     terms = list(dict.fromkeys(re.findall(r"[^\W_]+", data.query.lower())))[:24]
     if not terms:
         return []
@@ -58,7 +68,10 @@ def search(data: Input):
         query = " OR ".join('"' + term + '"' for term in terms)
         hits = db.execute("""SELECT body, page, ordinal FROM passages WHERE passages MATCH ?
                              ORDER BY rank LIMIT 6""", (query,)).fetchall()
-    record()
+    try:
+        record()
+    except (psycopg.Error, KeyError):
+        raise HTTPException(503, "Usage counter unavailable. Please retry shortly.") from None
     return [{"text": text, "page": page, "passage": n} for text, page, n in hits]
 
 

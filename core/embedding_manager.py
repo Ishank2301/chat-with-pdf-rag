@@ -29,6 +29,7 @@ class EmbeddingManager:
         if self._initialized:
             return
 
+        settings.require_consent("ollama")
         self._embeddings = OllamaEmbeddings(
             model=settings.embedding_model,
             base_url=settings.ollama_base_url,
@@ -64,7 +65,7 @@ class EmbeddingManager:
                 batch_embeddings = self._embeddings.embed_documents(batch)
                 embeddings.extend(batch_embeddings)
             except Exception as e:
-                logger.error("Batch embedding failed: %s", e)
+                logger.error("Batch embedding failed")
                 raise
 
         logger.info("Generated %s embeddings", len(embeddings))
@@ -98,7 +99,7 @@ class EmbeddingManager:
                 self._cache[query_hash] = embedding
             return embedding
         except Exception as e:
-            logger.error("Query embedding failed: %s", e)
+            logger.error("Query embedding failed")
             raise
 
     def clear_cache(self) -> None:

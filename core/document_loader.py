@@ -61,7 +61,7 @@ class DocumentLoader:
                 with open(file_path, "r", encoding="utf-8-sig") as file:
                     content = file.read()
 
-            logger.info("Loaded document %s with %s characters", file_name, len(content))
+            logger.info("Loaded document")
 
             return {
                 "id": file_name,
@@ -71,7 +71,7 @@ class DocumentLoader:
                 "size_bytes": os.path.getsize(file_path),
             }
         except Exception as e:
-            logger.error("Failed to load %s: %s", file_path, e)
+            logger.error("Failed to load")
             raise
 
     def load_directory(self, directory_path: str) -> List[Dict[str, str]]:
@@ -85,7 +85,7 @@ class DocumentLoader:
             List of loaded documents.
         """
         if not os.path.exists(directory_path):
-            logger.warning("Directory not found: %s", directory_path)
+            logger.warning("Directory not found")
             return []
 
         documents = []
@@ -101,7 +101,8 @@ class DocumentLoader:
             _, ext = os.path.splitext(filename)
 
             if ext.lower() not in self.SUPPORTED_FORMATS:
-                logger.debug("Skipping unsupported format: %s", filename)
+                logger.debug("Skipping unsupported format")
+
                 continue
 
             files_found += 1
@@ -110,10 +111,10 @@ class DocumentLoader:
                 documents.append(self.load_text_file(file_path))
                 files_loaded += 1
             except Exception as e:
-                logger.error("Error loading %s: %s", filename, e)
+                logger.error("Error loading")
                 continue
 
-        logger.info("Loaded %s/%s documents from %s", files_loaded, files_found, directory_path)
+        logger.info("Loaded %s/%s documents", files_loaded, files_found)
         return documents
 
     def load_directory_streaming(
@@ -132,7 +133,7 @@ class DocumentLoader:
             Batches of loaded documents.
         """
         if not os.path.exists(directory_path):
-            logger.warning("Directory not found: %s", directory_path)
+            logger.warning("Directory not found")
             return
 
         batch = []
@@ -154,7 +155,7 @@ class DocumentLoader:
                     yield batch
                     batch = []
             except Exception as e:
-                logger.error("Error loading %s: %s", filename, e)
+                logger.error("Error loading")
                 continue
 
         if batch:
@@ -176,7 +177,7 @@ class DocumentLoader:
             List of loaded documents.
         """
         if not os.path.exists(directory_path):
-            logger.warning("Directory not found: %s", directory_path)
+            logger.warning("Directory not found")
             return []
 
         file_paths = []
@@ -207,7 +208,7 @@ class DocumentLoader:
                     doc = future.result()
                     documents.append(doc)
                 except Exception as e:
-                    logger.error("Parallel load failed: %s", e)
+                    logger.error("Parallel load failed")
 
         logger.info("Parallel loaded %s documents with %s workers", len(documents), num_workers)
         return documents

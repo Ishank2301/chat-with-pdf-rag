@@ -8,9 +8,9 @@ The following work is planned. Complete each phase’s acceptance checks before 
 
 ## Phase 1 · Immediate hardening and technical debt
 
-- [ ] Add endpoint tests for 150 and 151 pages, the 500,000-character boundary, empty text, punctuation-only queries and passages spanning overlapping chunks in `hosted/main.py`. Verify that a second request cannot read the first document.
-- [ ] Improve `hosted/web/app.mjs` messages for unreadable documents, PDFs requiring OCR, input limits and unavailable services. Separate database counter failures from extraction errors.
-- [ ] Remove question prefixes from `core/rag_engine.py` logs and inspect `rag_agent_orchestrator.py` and `core/mlflow_tracker.py` for prompt, source path and document leakage. Make external provider selection explicit before any content leaves a private installation.
+- [x] Add endpoint tests for 150 and 151 pages, the 500,000-character boundary, empty text, punctuation-only queries and passages spanning overlapping chunks in `hosted/main.py`. Verify that a second request cannot read the first document.
+- [x] Improve `hosted/web/app.mjs` messages for unreadable documents, PDFs requiring OCR, input limits and unavailable services. Separate database counter failures from extraction errors.
+- [x] Remove question prefixes from `core/rag_engine.py` logs and inspect `rag_agent_orchestrator.py` and `core/mlflow_tracker.py` for prompt, source path and document leakage. Make external provider selection explicit before any content leaves a private installation.
 
 **Acceptance** A two-page fixture cites the correct page, unrelated text returns no passage, over-limit input fails predictably and no test phrase survives in application logs, tracking records or PostgreSQL.
 

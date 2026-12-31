@@ -22,7 +22,7 @@ class MLflowTracker:
 
         mlflow.set_tracking_uri(settings.mlflow_tracking_uri)
         mlflow.set_experiment(settings.mlflow_experiment_name)
-        logger.info("MLflow tracking enabled at %s", settings.mlflow_tracking_uri)
+        logger.info("MLflow tracking enabled")
 
     @contextmanager
     def start_run(
@@ -55,7 +55,8 @@ class MLflowTracker:
         safe_params = {
             key: value
             for key, value in params.items()
-            if isinstance(value, (str, int, float, bool))
+            if key in {"use_parallel", "num_workers", "n_results", "return_relevant_chunks", "summary_length"}
+            and isinstance(value, (int, float, bool))
         }
         if safe_params:
             mlflow.log_params(safe_params)

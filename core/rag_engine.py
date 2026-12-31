@@ -41,6 +41,7 @@ class RAGEngine:
             return
 
         self._provider = provider.lower()
+        settings.require_consent(self._provider)
         self._model_name = model
         self._llm = self._build_llm()
         self._initialized = True
@@ -112,13 +113,13 @@ Question: {question}
 Answer:"""
 
         try:
-            logger.info("Generating response for query: %s", question[:50])
+            logger.info("Generating response")
             answer = self._invoke(prompt)
             logger.info("Response generated successfully")
             return answer
 
         except Exception as e:
-            logger.error("Response generation failed: %s", e)
+            logger.error("Response generation failed")
             raise
 
     @tenacity.retry(
@@ -167,7 +168,7 @@ Summary:"""
             return summary
 
         except Exception as e:
-            logger.error("Summarization failed: %s", e)
+            logger.error("Summarization failed")
             raise
 
     @tenacity.retry(
@@ -221,7 +222,7 @@ KEY_MISSING_ELEMENTS:
             return self._parse_ats_analysis(analysis)
 
         except Exception as e:
-            logger.error("ATS analysis failed: %s", e)
+            logger.error("ATS analysis failed")
             raise
 
     def _parse_ats_analysis(self, analysis: str) -> Dict[str, Any]:

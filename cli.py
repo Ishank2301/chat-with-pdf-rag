@@ -323,7 +323,7 @@ def main():
         sys.exit(0)
     except Exception as e:
         print(f"\nFatal error: {e}")
-        logger.error("Fatal error: %s", e, exc_info=True)
+        logger.error("Fatal error")
         sys.exit(1)
 
 

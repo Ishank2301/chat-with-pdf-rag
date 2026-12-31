@@ -8,7 +8,7 @@ PDF.js extracts text on the device. The client sends extracted text and the quer
 
 [Engineering roadmap](ROADMAP.md) · Planned work and release criteria
 
-1. **Hardening.** Test page citations, upload limits, unavailable dependencies and sensitive logging.
+1. **Hardening.** Page citation, request isolation, limit and counter failure checks are in test_search.py. Run python -m unittest test_search with the hosted dependencies and httpx.
 2. **Infrastructure and CI/CD.** Extend existing Docker, Compose and GitHub Actions checks to the hosted PDF.js and FastAPI release.
 3. **Observability and benchmarks.** Track retrieval quality, generation latency and provider-reported token counts separately.
 4. **Feature expansion.** Evaluate hybrid retrieval with verifiable citations and an explicit no-answer path.
@@ -21,7 +21,7 @@ Search text PDFs, Markdown and TXT files with local PDF.js extraction and ranked
 
 To build the browser demo with Node.js 24, enter `demo/`, run `npm ci --omit=optional`, `npm test`, then `npm run build`. Serve it with `python -m http.server 8080 --directory dist`. No browser environment variables are required.
 
-The Python 3.11 CLI adds DOCX ingestion, vector search and model-generated answers. Install the dependencies below, pull `nomic-embed-text` and `llama3` in Ollama, then run `python cli.py`. Use only non-sensitive inputs. The local `core/rag_engine.py` logs a prefix of the question. Check log retention before processing private material. Choosing Gemini sends prompts and retrieved context to that service. Run `python -m unittest test_documents` to check the document readers.
+The Python 3.11 CLI adds DOCX ingestion, vector search and model-generated answers. Install the dependencies below, pull `nomic-embed-text` and `llama3` in Ollama, then run `python cli.py`. Use only non-sensitive inputs. The CLI removes prompts and source paths from application logs. Review historical logs before sharing. Set ALLOW_EXTERNAL_CONTENT=true only after reviewing a remote provider. Choosing Gemini sends prompts and retrieved context to that service. Run `python -m unittest test_documents` to check the document readers.
 
 
 Retrieval-Augmented Generation project for loading documents, creating embeddings, storing chunks in ChromaDB, and answering questions through a configurable LLM provider.
@@ -85,6 +85,7 @@ pip install -r requirements.txt
 Copy `.env.example` to `.env` for local overrides and keep that file private. The Gemini provider needs a Google API key.
 
 ```env
+ALLOW_EXTERNAL_CONTENT=true
 LLM_PROVIDER=gemini
 LLM_MODEL=gemini-2.5-flash
 GOOGLE_API_KEY=your_api_key_here

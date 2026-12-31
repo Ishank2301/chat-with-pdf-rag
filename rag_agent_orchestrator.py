@@ -53,12 +53,11 @@ class RAGAgent:
         with self.mlflow_tracker.start_run(
             "ingest_documents",
             {
-                "directory_path": directory_path,
                 "use_parallel": use_parallel,
                 "num_workers": num_workers,
             },
         ):
-            logger.info("Starting document ingestion from: %s", directory_path)
+            logger.info("Starting document ingestion")
 
             if use_parallel:
                 documents = self.document_loader.load_documents_parallel(
@@ -98,7 +97,8 @@ class RAGAgent:
             )
 
             stats = self.vector_db.get_collection_stats()
-            logger.info("Document ingestion complete: %s total documents", stats["document_count"])
+            logger.info("Document ingestion complete")
+
             self.mlflow_tracker.log_metrics({
                 "documents_loaded": len(documents),
                 "chunks_created": len(chunked_docs),
@@ -133,7 +133,7 @@ class RAGAgent:
             "query_documents",
             {"n_results": n_results, "return_relevant_chunks": return_relevant_chunks},
         ):
-            logger.info("Processing query: %s", question)
+            logger.info("Processing query")
 
             try:
                 query_embedding = self.embedding_manager.embed_query(
@@ -173,7 +173,7 @@ class RAGAgent:
                 return result
 
             except Exception as e:
-                logger.error("Query processing failed: %s", e)
+                logger.error("Query processing failed")
                 return {"status": "error", "message": str(e)}
 
     def summarize_document(
@@ -195,7 +195,7 @@ class RAGAgent:
             "summarize_document",
             {"summary_length": summary_length},
         ):
-            logger.info("Summarizing document: %s", document_path)
+            logger.info("Summarizing document")
 
             try:
                 doc = self.document_loader.load_text_file(document_path)
@@ -213,7 +213,7 @@ class RAGAgent:
                 }
 
             except Exception as e:
-                logger.error("Summarization failed: %s", e)
+                logger.error("Summarization failed")
                 return {"status": "error", "message": str(e)}
 
     def analyze_resume(self, resume_path: str) -> Dict[str, Any]:
@@ -227,7 +227,7 @@ class RAGAgent:
             ATS score, strengths, weaknesses, and suggestions.
         """
         with self.mlflow_tracker.start_run("analyze_resume"):
-            logger.info("Analyzing resume: %s", resume_path)
+            logger.info("Analyzing resume")
 
             try:
                 resume_doc = self.document_loader.load_text_file(resume_path)
@@ -245,17 +245,18 @@ class RAGAgent:
                 }
 
             except Exception as e:
-                logger.error("Resume analysis failed: %s", e)
+                logger.error("Resume analysis failed")
                 return {"status": "error", "message": str(e)}
 
     def get_database_stats(self) -> Dict[str, Any]:
         """Get vector database statistics."""
         try:
             stats = self.vector_db.get_collection_stats()
-            logger.info("Database stats: %s", stats)
+            logger.info("Database stats")
+
             return stats
         except Exception as e:
-            logger.error("Failed to get stats: %s", e)
+            logger.error("Failed to get stats")
             return {"status": "error", "message": str(e)}
 
     def clear_database(self) -> Dict[str, str]:
@@ -266,5 +267,5 @@ class RAGAgent:
             logger.info("Database and embedding cache cleared")
             return {"status": "success", "message": "Database cleared"}
         except Exception as e:
-            logger.error("Failed to clear database: %s", e)
+            logger.error("Failed to clear database")
             return {"status": "error", "message": str(e)}

@@ -1,10 +1,13 @@
+class SearchError extends Error {}
+
 async function post(path, values) {
-  const res = await fetch('/api/' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(values)});
+  const res = await fetch('/api/' + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(values)})
+    .catch(() => { throw new SearchError("Search service unavailable. Check your connection and retry."); });
   if (!res.ok) {
     const detail = (await res.json().catch(() => ({}))).detail;
-    throw new Error(typeof detail === 'string' ? detail : 'Service unavailable. Please retry.');
+    throw new SearchError(typeof detail === 'string' ? detail : 'Service unavailable. Please retry.');
   }
-  return res.json();
+  return res.json().catch(() => { throw new SearchError("Invalid search response. Retry shortly."); });
 }
 const el = id => document.getElementById(id);
 const file = el("file"), text = el("text"), query = el("query");
@@ -29,7 +32,7 @@ async function readPdf(data) {
       const page = await document.getPage(i);
       const content = await page.getTextContent();
       const value = content.items.map(item=>item.str).join(" ");
-      if ((size += value.length) > 500000) throw new RangeError();
+      if ((size += [...value].length) > 500000) throw new RangeError();
       pages.push(value);
       page.cleanup();
     }
@@ -52,9 +55,13 @@ form.onsubmit = async event => {
       const data = await source.arrayBuffer();
       pages = isPDF ? await readPdf(data) : [new TextDecoder("utf-8",{fatal:true}).decode(data)];
     }
-    if (pages[0]?.length > 500000) throw new RangeError();
+    if ([...pages[0]].length > 500000) throw new RangeError();
     if (!pages.some(p=>p.trim())) {
-      status.textContent = "Provide readable text or a PDF with selectable text.";
+      status.textContent = isPDF ? "No selectable text. Run OCR on scanned pages first." : "Provide readable text.";
+      return;
+    }
+    if (!/[\p{L}\p{N}]/u.test(query.value)) {
+      status.textContent = "Enter a keyword containing letters or numbers.";
       return;
     }
     const hits = await post("search",{pages,query:query.value});
@@ -69,8 +76,9 @@ form.onsubmit = async event => {
     if (!hits.length) results.textContent = "No matches. Try keywords from this document.";
     if (innerWidth<761) results.parentElement.scrollIntoView({block:"nearest"});
   } catch (error) {
-    status.textContent = error instanceof RangeError ? "Document exceeds a size limit. Choose a smaller file."
-      : "Could not read or search the file. Check your connection. Use an unlocked text PDF or UTF-8 TXT or Markdown.";
+    status.textContent = error instanceof SearchError ? error.message
+      : error instanceof RangeError ? "Use at most 10 MiB, 150 pages and 500,000 characters."
+      : "Unreadable file. Choose an unlocked PDF or UTF-8 TXT or Markdown.";
   } finally {
     for (const field of form.elements) field.disabled = false;
   }

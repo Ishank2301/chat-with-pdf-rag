@@ -1,6 +1,7 @@
 """Environment-based application settings."""
 
 import os
+from urllib.parse import urlsplit
 from dataclasses import dataclass
 
 from dotenv import load_dotenv
@@ -18,6 +19,14 @@ def _env_bool(name: str, default: bool) -> bool:
 @dataclass(frozen=True)
 class Settings:
     """Typed settings loaded from environment variables."""
+
+    allow_external_content: bool = _env_bool("ALLOW_EXTERNAL_CONTENT", False)
+
+    def require_consent(self, provider: str) -> None:
+        target = urlsplit(self.ollama_base_url)
+        local = target.hostname in {"localhost", "127.0.0.1", "::1"}
+        if (provider != "ollama" or not local) and not self.allow_external_content:
+            raise ValueError("Review the provider, then set ALLOW_EXTERNAL_CONTENT=true to send content.")
 
     llm_provider: str = os.getenv("LLM_PROVIDER", "ollama").lower()
     llm_model: str = os.getenv("LLM_MODEL", "llama3")

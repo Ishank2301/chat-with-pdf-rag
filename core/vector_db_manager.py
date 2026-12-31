@@ -48,9 +48,10 @@ class VectorDatabaseManager:
             )
 
             self._initialized = True
-            logger.info("Vector database initialized at %s with collection %s", path, collection_name)
+            logger.info("Vector database initialized")
+
         except Exception as e:
-            logger.error("Failed to initialize vector database: %s", e)
+            logger.error("Failed to initialize vector database")
             raise
 
     def upsert_batch(
@@ -101,7 +102,7 @@ class VectorDatabaseManager:
             logger.info("Successfully upserted %s documents", total)
 
         except Exception as e:
-            logger.error("Batch upsert failed: %s", e)
+            logger.error("Batch upsert failed")
             raise
 
     def query(
@@ -133,7 +134,7 @@ class VectorDatabaseManager:
             return results
 
         except Exception as e:
-            logger.error("Query failed: %s", e)
+            logger.error("Query failed")
             raise
 
     def get_by_ids(self, ids: List[str]) -> Dict:
@@ -152,7 +153,7 @@ class VectorDatabaseManager:
             return results
 
         except Exception as e:
-            logger.error("Get by IDs failed: %s", e)
+            logger.error("Get by IDs failed")
             raise
 
     def delete_by_ids(self, ids: List[str]) -> None:
@@ -167,7 +168,7 @@ class VectorDatabaseManager:
             logger.info("Deleted %s documents", len(ids))
 
         except Exception as e:
-            logger.error("Delete failed: %s", e)
+            logger.error("Delete failed")
             raise
 
     def get_collection_stats(self) -> Dict:
@@ -185,7 +186,7 @@ class VectorDatabaseManager:
                 "status": "healthy",
             }
         except Exception as e:
-            logger.error("Failed to get stats: %s", e)
+            logger.error("Failed to get stats")
             return {"status": "error", "message": str(e)}
 
     def clear_collection(self) -> None:
@@ -198,7 +199,7 @@ class VectorDatabaseManager:
             logger.info("Cleared collection: %s", self._collection_name)
 
         except Exception as e:
-            logger.error("Failed to clear collection: %s", e)
+            logger.error("Failed to clear collection")
             raise
 
     @staticmethod
