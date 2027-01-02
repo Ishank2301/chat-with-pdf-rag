@@ -1,12 +1,63 @@
 services:
-  rag-agent:
-    build: .
-    env_file:
-      - .env
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:?Use a disposable hex password}@postgres:5432/postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres"]
+      interval: 3s
+      retries: 25
+  ollama:
+    profiles: [private]
+    image: ollama/ollama:latest
+    networks: [models]
     volumes:
-      - ./news_articles:/app/news_articles:ro
-      - ./chroma_persistent_storage:/app/chroma_persistent_storage
-      - ./logs:/app/logs
-      - ./mlruns:/app/mlruns
+      - weights:/root/.ollama
+  cli:
+    profiles: [private]
+    build:
+      context: .
+      target: cli
+    networks: [models]
     stdin_open: true
     tty: true
+    depends_on: [ollama]
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - vectors:/work/chroma_persistent_storage
+      - ./news_articles:/work/news_articles:ro
+  browser:
+    profiles: [test]
+    image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./browser.py:/browser.py:ro
+    command: ["sh", "-ec", "pip install --quiet playwright==1.55.0 && python /browser.py"]
+networks:
+  models:
+    internal: true
+volumes:
+  vectors: {}
+  weights: {}
