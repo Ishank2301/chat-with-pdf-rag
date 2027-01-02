@@ -18,7 +18,7 @@ def query(path, data=None, status=200):
         result = subprocess.run(args, capture_output=True, timeout=90)
         if result.returncode:
             raise RuntimeError("Preview request failed")
-        content, code = result.stdout.rsplit(b"\n", 1)
+        content, code = result.stdout.rstrip().rsplit(b"\n", 1)
         assert int(code) == status
     else:
         try:

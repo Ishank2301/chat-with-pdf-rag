@@ -16,11 +16,17 @@ The following work is planned. Complete each phase’s acceptance checks before 
 
 ## Phase 2 · Production infrastructure and CI/CD
 
-- [ ] Convert `Dockerfile` to a multi-stage build with separate CLI and HTTP targets. Prepare PDF.js via `npm ci --omit=optional` in `demo/` and `python hosted/prepare.py` from the root. Copy only runtime assets to the HTTP image.
-- [ ] Extend `docker-compose.yml` with an API and a disposable PostgreSQL instance. Keep the CLI, Chroma volume and model runtime in an optional profile that the public search service cannot access.
+- [x] Convert `Dockerfile` to a multi-stage build with separate CLI and HTTP targets. Prepare PDF.js via `npm ci --omit=optional` in `demo/` and `python hosted/prepare.py` from the root. Copy only runtime assets to the HTTP image.
+- [x] Extend `docker-compose.yml` with an API and a disposable PostgreSQL instance. Keep the CLI, Chroma volume and model runtime in an optional profile that the public search service cannot access.
 - [ ] Extend the GitHub Actions workflow in `.github/workflows/ci.yml` beyond compilation and Docker builds. Add Ruff, `python -m unittest test_documents`, `npm test` in `demo/`, FTS5 availability checks and an actual PDF upload in a Vercel preview.
 
 **Acceptance** Build from an empty cache and search a PDF with the model runtime disabled. The preview must load its own worker asset. Roll back the API and matching PDF.js worker together.
+
+**Phase 2 verification**
+
+Actions built the CLI and HTTP targets, tested FTS5 and ran the browser against Compose. A separate Chrome check uploaded and searched a PDF on the protected preview and production. Keep the PDF.js worker and API in the same release. The Actions preview job still needs the browser upload test.
+
+The release used the Vercel CLI. The optional Actions deployment job still needs repository settings and a production token.
 
 ## Phase 3 · Observability and benchmarking
 

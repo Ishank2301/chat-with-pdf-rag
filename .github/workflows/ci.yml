@@ -92,7 +92,9 @@ jobs:
           set -eu
           test -n "$VERCEL_TOKEN"
           test -n "$VERCEL_ORG_ID"
-          preview=$(vercel deploy delivery-output --yes --token "$VERCEL_TOKEN")
+          vercel deploy delivery-output --yes --json --token "$VERCEL_TOKEN" > "$RUNNER_TEMP/preview.json"
+          preview=$(python -c 'import json,sys; d=json.load(sys.stdin)["deployment"]; print(d["url"] if d["readyState"] == "READY" else "")' < "$RUNNER_TEMP/preview.json")
+          [[ "$preview" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
           vercel curl /api/health --deployment "$preview" --token "$VERCEL_TOKEN" -- --fail --silent --show-error
           python check_release.py "$preview" --protected
           vercel deploy delivery-output --prod --yes --token "$VERCEL_TOKEN"
